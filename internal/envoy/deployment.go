@@ -13,6 +13,12 @@ import (
 
 const PodLabelKeyOfProxy = "ktunnels.int128.github.io/proxy"
 
+// UID and GID of the envoy user in the envoyproxy/envoy image.
+const (
+	envoyUID = 101
+	envoyGID = 101
+)
+
 func NewDeployment(key types.NamespacedName, proxy ktunnelsv1.Proxy) appsv1.Deployment {
 	return appsv1.Deployment{
 		ObjectMeta: metav1.ObjectMeta{
@@ -34,6 +40,18 @@ func NewDeployment(key types.NamespacedName, proxy ktunnelsv1.Proxy) appsv1.Depl
 				},
 				Spec: corev1.PodSpec{
 					NodeSelector: proxy.Spec.Template.Spec.NodeSelector,
+					// Conform to the "restricted" Pod Security Standards.
+					// https://kubernetes.io/docs/concepts/security/pod-security-standards/#restricted
+					SecurityContext: &corev1.PodSecurityContext{
+						// The envoyproxy/envoy image starts as root and switches to the envoy user (101).
+						// Run as the envoy user explicitly to satisfy runAsNonRoot.
+						RunAsNonRoot: ptr.To(true),
+						RunAsUser:    ptr.To[int64](envoyUID),
+						RunAsGroup:   ptr.To[int64](envoyGID),
+						SeccompProfile: &corev1.SeccompProfile{
+							Type: corev1.SeccompProfileTypeRuntimeDefault,
+						},
+					},
 					Containers: []corev1.Container{
 						{
 							Name: "envoy",
@@ -77,6 +95,10 @@ func NewDeployment(key types.NamespacedName, proxy ktunnelsv1.Proxy) appsv1.Depl
 							},
 							SecurityContext: &corev1.SecurityContext{
 								AllowPrivilegeEscalation: ptr.To(false),
+								ReadOnlyRootFilesystem:   ptr.To(true),
+								Capabilities: &corev1.Capabilities{
+									Drop: []corev1.Capability{"ALL"},
+								},
 							},
 							VolumeMounts: []corev1.VolumeMount{
 								{
