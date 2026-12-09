@@ -18,6 +18,8 @@ deploy:
 	kustomize build controller | kubectl apply -f -
 	kubectl -n ktunnels-system rollout status deployment ktunnels-controller-manager
 	kubectl -n ktunnels-system get deployment
+	# Ensure the proxy pods conform to the restricted Pod Security Standards
+	kubectl label namespace default --overwrite pod-security.kubernetes.io/enforce=restricted
 	kustomize build ../config/samples | kubectl apply -f -
 	kubectl get proxy
 	kubectl get tunnel

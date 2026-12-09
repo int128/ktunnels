@@ -43,6 +43,14 @@ func TestNewDeployment(t *testing.T) {
 						},
 					},
 					Spec: corev1.PodSpec{
+						SecurityContext: &corev1.PodSecurityContext{
+							RunAsNonRoot: ptr.To(true),
+							RunAsUser:    ptr.To[int64](101),
+							RunAsGroup:   ptr.To[int64](101),
+							SeccompProfile: &corev1.SeccompProfile{
+								Type: corev1.SeccompProfileTypeRuntimeDefault,
+							},
+						},
 						Containers: []corev1.Container{
 							{
 								Name:  "envoy",
@@ -79,6 +87,10 @@ func TestNewDeployment(t *testing.T) {
 								},
 								SecurityContext: &corev1.SecurityContext{
 									AllowPrivilegeEscalation: ptr.To(false),
+									ReadOnlyRootFilesystem:   ptr.To(true),
+									Capabilities: &corev1.Capabilities{
+										Drop: []corev1.Capability{"ALL"},
+									},
 								},
 								VolumeMounts: []corev1.VolumeMount{
 									{
@@ -158,6 +170,14 @@ func TestNewDeployment(t *testing.T) {
 						},
 					},
 					Spec: corev1.PodSpec{
+						SecurityContext: &corev1.PodSecurityContext{
+							RunAsNonRoot: ptr.To(true),
+							RunAsUser:    ptr.To[int64](101),
+							RunAsGroup:   ptr.To[int64](101),
+							SeccompProfile: &corev1.SeccompProfile{
+								Type: corev1.SeccompProfileTypeRuntimeDefault,
+							},
+						},
 						Containers: []corev1.Container{
 							{
 								Name:  "envoy",
@@ -174,6 +194,10 @@ func TestNewDeployment(t *testing.T) {
 								},
 								SecurityContext: &corev1.SecurityContext{
 									AllowPrivilegeEscalation: ptr.To(false),
+									ReadOnlyRootFilesystem:   ptr.To(true),
+									Capabilities: &corev1.Capabilities{
+										Drop: []corev1.Capability{"ALL"},
+									},
 								},
 								Ports: []corev1.ContainerPort{
 									{
