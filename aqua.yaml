@@ -13,3 +13,4 @@ registries:
 packages:
 - name: kubernetes-sigs/kustomize@kustomize/v5.8.3
 - name: helm/helm@v4.3.3
+- name: kubernetes-sigs/kubebuilder@v4.16.0
