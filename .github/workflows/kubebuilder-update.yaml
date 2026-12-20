@@ -35,11 +35,15 @@ jobs:
       - run: |
           git config --global user.name "github-actions[bot]"
           git config --global user.email "github-actions[bot]@users.noreply.github.com"
-      - run: kubebuilder alpha update --from-branch "$FROM_REF" --force
+      - run: |
+          kubebuilder alpha update --from-branch "$FROM_REF" --force
+          git reset "$FROM_REF" --
         env:
           FROM_REF: ${{ github.head_ref || github.ref }}
       - run: |
-          git reset HEAD^
+          if [ -z "$(git status --porcelain)" ]; then
+            exit
+          fi
           git add .
           git restore -s HEAD \
             .github/workflows \
