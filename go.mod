@@ -1,6 +1,6 @@
 module github.com/int128/ktunnels
 
-go 1.27.1
+go 1.27.5
 
 require (
 	github.com/envoyproxy/go-control-plane/envoy v1.39.1-0.20260819172001-e6e3fd93e4be
